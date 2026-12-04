@@ -152,6 +152,9 @@ def main():
             boton("Cargar ejemplo").click()
             at.run()
             pasos = ["carga"]
+            barra = " ".join(m.value for m in at.sidebar.markdown)
+            check(f"app {nombre}: la barra lateral muestra el archivo justo tras cargarlo",
+                  nombre in barra and not any("Sin archivo" in i.value for i in at.sidebar.info))
             if nombre.startswith(("11", "12")):
                 check(f"app {nombre}: muestra error sin caerse", not at.exception and len(at.error) > 0)
                 print(f"  {nombre}: errores mostrados = {[e.value[:70] for e in at.error]}")

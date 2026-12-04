@@ -96,7 +96,16 @@ with st.sidebar:
         ss.clear()
         st.rerun()
     st.divider()
-    if ss.get("archivo"):
+    # Placeholder: el estado se dibuja al FINAL del script (ver ui_estado_sidebar), cuando
+    # las pestañas ya procesaron la carga del archivo, las respuestas y la ejecución.
+    estado_sidebar = st.empty()
+
+
+def ui_estado_sidebar():
+    with estado_sidebar.container():
+        if not ss.get("archivo"):
+            st.info("Sin archivo cargado.")
+            return
         st.markdown(f"**Archivo:** `{ss.archivo}`")
         if ss.get("error_carga"):
             st.error("JSON inválido")
@@ -107,11 +116,10 @@ with st.sidebar:
         if r.get("objetivo_usuario"):
             st.markdown(f"**Objetivo:** {OBJETIVOS.get(r['objetivo_usuario'], r['objetivo_usuario'])}")
         cfg = ss.get("config_ejecucion")
-        if cfg:
+        if cfg and ss.get("resultados"):
             st.markdown(f"**Experimento ejecutado:** {cfg['experimento']['id']} – {cfg['experimento']['nombre']}  \n"
                         f"**Algoritmos:** {', '.join(ss.resultados)}")
-    else:
-        st.info("Sin archivo cargado.")
+
 
 st.title("Sistema experto para seleccionar, ejecutar y comparar algoritmos de búsqueda")
 tab_carga, tab_preg, tab_experto, tab_ejec, tab_comp = st.tabs(
@@ -545,3 +553,6 @@ def ui_comparacion():
 
 with tab_comp:
     seccion(ui_comparacion)
+
+# Al final: el estado de la barra lateral refleja lo que se cargó/ejecutó en ESTA misma corrida.
+seccion(ui_estado_sidebar)
