@@ -27,6 +27,7 @@ ESPERADO = {
     "11_invalido_nodo_inexistente.json": dict(valido=False),
     "12_invalido_mal_formado.json": "error_carga",
     "13_optimizacion_genetico.json": dict(tipo="optimizacion", valido=True),
+    "14_hill_meseta.json": dict(tipo="ponderado", valido=True, es_reciproco=False, es_arbol=True, raiz="A"),
 }
 
 # Casos extra que no necesitan archivo: (nombre, datos, hechos esperados)
