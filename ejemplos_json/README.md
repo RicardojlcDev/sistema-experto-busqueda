@@ -15,6 +15,6 @@
 | `11_invalido_nodo_inexistente.json` | Arista hacia un nodo no definido (B→X). | Rechazado: indica que 'X' no existe y cómo corregirlo. |
 | `12_invalido_mal_formado.json` | Sintaxis JSON rota (falta coma y sobra coma final). | Error de carga con línea y columna; la app no se cae. |
 | `13_optimizacion_genetico.json` | Esquema de optimización de la sección 4.5 (x ∈ 0..10). | Detecta `optimizacion`. Máximo global x=8 (valor 12); hay óptimo local en x=3 (valor 9) útil para contrastar Hill Climbing vs. genético. |
-| `14_hill_meseta.json` | Árbol dirigido con una meseta (A→B→D→F con evaluación 4) para el experimento E3 de Hill Climbing. | Maximizar desde A: sin laterales se detiene en B (meseta, valor 4); con laterales llega a G (7); con reinicios puede encontrar C→H (9). |
+| `14_hill_meseta.json` | Árbol dirigido con una meseta (A→B→D→F con evaluación 4) para el experimento E3 de Hill Climbing. | Maximizar desde A (experimento E3, valores por defecto: semilla **1**, **3** reinicios, ≤3 laterales): sin laterales se detiene en B (meseta, valor 4); con laterales llega a G (7); con reinicios encuentra C→H (9). Con semilla 0 los reinicios no llegan a C; semillas que sí llegan con 3 reinicios: 1, 2, 3, 4, 7, 8, 13, 15, 18, 20. |
 
 Casos inválidos adicionales (filas irregulares, valores distintos de 0/1, costos no numéricos o negativos, heurística incompleta) se prueban en memoria en `tests/probar_validacion.py`.

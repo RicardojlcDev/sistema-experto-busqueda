@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Figuras generadas por tests/probar_app_flujo.py
+tests/salida_figuras/

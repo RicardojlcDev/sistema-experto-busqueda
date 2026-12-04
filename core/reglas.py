@@ -18,6 +18,7 @@ import json
 from core.algoritmos import coords, normalizar
 
 ALGS_BUSQUEDA = ["BFS", "DFS", "UCS", "Greedy", "A*"]
+SEMILLA_HILL = 1  # reproducibilidad de los reinicios de Hill Climbing
 TODOS = ALGS_BUSQUEDA + ["Hill Climbing", "Genético"]
 
 OBJETIVOS = {
@@ -79,7 +80,8 @@ def preguntas_aplicables(hechos, respuestas):
         opciones_obj.append("optimizar_hill")
     ps.append(_p("objetivo_usuario", "¿Qué buscas?", "select",
                  "Grafo/árbol o laberinto: se necesita el objetivo del usuario.",
-                 opciones_obj, OBJETIVOS))
+                 opciones_obj, OBJETIVOS,
+                 defecto="costo_minimo" if (_tiene_costos(hechos) or hechos.get("tipo") == "heuristico") else "pocos_pasos"))
     obj_usuario = r.get("objetivo_usuario")
 
     if t == "laberinto":
@@ -146,7 +148,9 @@ def preguntas_aplicables(hechos, respuestas):
                          "Se permitieron movimientos laterales.", defecto=3, minimo=0))
         ps.append(_p("max_reinicios", "Límite de reinicios aleatorios", "número", motivo, defecto=3, minimo=0))
         ps.append(_p("max_iteraciones", "Límite de iteraciones", "número", motivo, defecto=100, minimo=1))
-        ps.append(_p("semilla", "Semilla para los reinicios (reproducibilidad)", "número", motivo, defecto=0, minimo=0))
+        # Semilla por defecto = 1: con 3 reinicios encuentra la rama C→H (9) del ejemplo 14 (ver ejemplos_json/README.md)
+        ps.append(_p("semilla", "Semilla para los reinicios (reproducibilidad)", "número", motivo,
+                     defecto=SEMILLA_HILL, minimo=0))
     return ps
 
 
@@ -689,7 +693,7 @@ def configurar_ejecuciones(experimento, plan, respuestas):
     corridas = []
     if experimento["id"] == "E3":
         base = dict(modo=r.get("modo", "maximizar"), max_iteraciones=int(r.get("max_iteraciones", 100)),
-                    semilla=int(r.get("semilla", 0)))
+                    semilla=int(r.get("semilla", SEMILLA_HILL)))
         lat = int(r.get("max_laterales", 3))
         rein = int(r.get("max_reinicios", 3)) or 3
         corridas = [
@@ -746,6 +750,15 @@ def _compatibilidad(alg, c):
     if alg == "Genético":
         return (True, "Esquema de optimización disponible.") if c["es_optimizacion"] else (False, "No hay esquema de optimización.")
     return False, "Desconocido."
+
+
+def preparar_experimento(exp_id, plan, hechos, respuestas):
+    """Instancia un experimento (el elegido por el motor u otro compatible que
+    elija el usuario). Devuelve (experimento, ejecuciones, excluidos)."""
+    exp = _instanciar(exp_id, plan["memoria"], hechos, respuestas or {})
+    ejecuciones = configurar_ejecuciones(exp, plan, respuestas)
+    incluidos = {c["algoritmo"] for c in ejecuciones}
+    return exp, ejecuciones, [a for a in exp["algoritmos"] if a not in incluidos]
 
 
 def inferir(hechos, respuestas, datos=None):
@@ -829,9 +842,7 @@ def inferir(hechos, respuestas, datos=None):
 
     # --- Experimento
     if experimento_id:
-        plan["experimento"] = _instanciar(experimento_id, ctx, hechos, r)
-        plan["ejecuciones"] = configurar_ejecuciones(plan["experimento"], plan, r)
-        fuera = [a for a in plan["experimento"]["algoritmos"] if a not in {c["algoritmo"] for c in plan["ejecuciones"]}]
+        plan["experimento"], plan["ejecuciones"], fuera = preparar_experimento(experimento_id, plan, hechos, r)
         if fuera:
             plan["notas"].append("Del experimento se excluyen por incompatibilidad: " + ", ".join(fuera))
     for eid, e in EXPERIMENTOS.items():
