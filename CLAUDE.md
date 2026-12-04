@@ -10,11 +10,12 @@ La lógica está separada de la interfaz: `core/` no importa Streamlit; `app.py`
 
 - `core/validacion.py` — `cargar_json(texto) -> (datos, error)` nunca lanza excepción. `analizar(datos) -> hechos` (dict) con `tipo` (`lista_simple` | `ponderado` | `laberinto` | `heuristico` | `optimizacion`), `valido`, `errores`, `advertencias` y propiedades (`es_reciproco`, `tiene_ciclos`, `es_conexo`, `es_arbol`, `raiz`, `costos_no_negativos`, `tiene_heuristica`, ...). `hechos["grafo"]` es el grafo normalizado `{nodo: {vecino: costo}}` (lista simple => costo 1; laberinto => nodos `"fila,col"`, 4 movimientos). Los demás módulos deben trabajar sobre ese formato.
 - `core/reglas.py` — preguntas dinámicas + motor IF–THEN (pendiente).
-- `core/algoritmos.py` — BFS, DFS, UCS, Greedy, A\*, Hill Climbing, genético; cada uno devuelve traza (lista de dicts → DataFrame) y resultado (pendiente).
+- `core/algoritmos.py` — `normalizar(datos, hechos, opciones) -> {grafo, heuristica, inicio, objetivo, notas, errores}` (opciones: `no_dirigido`, `movimientos` 4/8, `costo_movimiento`, `costo_diagonal`, `inicio`, `objetivo`; en laberinto inicio/objetivo son `(fila, col)` y la heurística Manhattan/Chebyshev se calcula sola). Algoritmos con firma `(grafo, inicio, objetivo, heuristica=None, **params)` en el dict `ALGORITMOS`; `genetico(hechos["optimizacion"], ...)` aparte. Todos devuelven `traza` (columnas de la sección 8.2), `orden_expansion`, `ruta` (None = sin camino), `longitud`, `costo_total`, `nodos_expandidos`, `iteraciones`, `tiempo_ms`, `memoria_kb`, `terminacion`, `exito`, `notas` y `error` si los datos no sirven. En Hill Climbing los pesos son la evaluación local f(A,B), no un costo g(n).
 - `core/visualizacion.py` — figuras networkx/matplotlib (pendiente).
 - `core/comparacion.py` — métricas y conclusión automática (pendiente).
 
 ## Comandos
 
 - App: `streamlit run app.py`
+- Pruebas de algoritmos: `python tests/probar_algoritmos.py [-v]` (debe terminar en "N/N verificaciones OK"; `-v` imprime las trazas)
 - Pruebas de validación: `python tests/probar_validacion.py` (debe terminar en "N/N casos OK"). Al agregar un ejemplo a `ejemplos_json/`, agregar su resultado esperado en `ESPERADO` y una fila en `ejemplos_json/README.md`.

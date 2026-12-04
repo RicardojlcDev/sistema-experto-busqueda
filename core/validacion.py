@@ -340,15 +340,15 @@ def _analizar_laberinto(h, lab):
     if not libres:
         h["advertencias"].append("El laberinto no tiene celdas libres.")
 
-    # Grafo implícito con 4 movimientos y costo 1 (nodos "f,c")
+    # Grafo implícito con 4 movimientos y costo 1 (nodos "(f,c)")
     grafo = {}
     for i, j in libres:
         vecinos = {}
         for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             a, b = i + di, j + dj
             if 0 <= a < filas and 0 <= b < cols and lab[a][b] == 0:
-                vecinos[f"{a},{b}"] = 1
-        grafo[f"{i},{j}"] = vecinos
+                vecinos[f"({a},{b})"] = 1
+        grafo[f"({i},{j})"] = vecinos
 
     h["laberinto"] = {
         "matriz": lab,
